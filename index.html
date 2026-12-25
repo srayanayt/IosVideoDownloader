@@ -1,0 +1,1934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#161616">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./icon.jpeg">
+  <title>Offline Video Library</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --accent: light-dark(#007aff, #0a84ff);
+      --accent-light: light-dark(#4da3ff, #64b5ff);
+      --accent-soft: light-dark(rgba(0, 122, 255, 0.14), rgba(10, 132, 255, 0.25));
+      --accent-glow: light-dark(rgba(0, 122, 255, 0.35), rgba(10, 132, 255, 0.45));
+      --danger: light-dark(#ff3b30, #ff453a);
+      --good: light-dark(#248a3d, #30d158);
+      --surface-bg: light-dark(#ffffffcc, #1c1c1ecc);
+      --card-bg: light-dark(#ffffffb3, #2c2c2e99);
+      --card-bg-nested: light-dark(#ffffffcf, #363638b3);
+      --control-bg: light-dark(#e5e5ea, #3a3a3c);
+      --text-primary: light-dark(#000000, #f5f5f7);
+      --text-secondary: light-dark(#3c3c43a8, #ebebf599);
+      --hairline: light-dark(rgba(60, 60, 67, 0.16), rgba(235, 235, 245, 0.16));
+      --glass-highlight: light-dark(rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.16));
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      background-color: light-dark(#f2f2f7, #000000);
+      color: var(--text-primary);
+      height: 100dvh;
+      width: 100vw;
+      overflow: hidden;
+    }
+
+    app-container,
+    app-container > *,
+    ui-icon,
+    ui-label,
+    ui-card,
+    ui-title,
+    ui-divider,
+    ui-row {
+      display: block;
+    }
+
+    app-container {
+      margin: 24px auto 0;
+      background-color: var(--surface-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-radius: 48px;
+      width: min(94%, 980px);
+      height: calc(100dvh - 36px);
+      padding:
+        max(24px, calc(12px + env(safe-area-inset-top)))
+        max(20px, env(safe-area-inset-right))
+        calc(116px + env(safe-area-inset-bottom))
+        max(20px, env(safe-area-inset-left));
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      box-shadow:
+        inset 0 1px 0 var(--glass-highlight),
+        inset 0 -1px 2px rgba(0, 0, 0, 0.12);
+    }
+
+    app-container > * {
+      background-color: transparent;
+      margin: 8px;
+    }
+
+    app-container > *[hidden] {
+      display: none;
+    }
+
+    ui-title {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    ui-subtitle {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      margin: 18px 8px 8px;
+    }
+
+    ui-card {
+      background-color: var(--card-bg);
+      border-radius: 26px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow:
+        inset 0 1px 0 var(--glass-highlight),
+        inset 0 -1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    ui-card + ui-card:nth-of-type(even) {
+      filter: brightness(0.985);
+    }
+
+    ui-card + ui-card:nth-of-type(odd) {
+      filter: brightness(1.015);
+    }
+
+    ui-card ui-card {
+      background-color: var(--card-bg-nested);
+      margin-bottom: 10px;
+      box-shadow:
+        inset 0 1px 0 light-dark(rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.2)),
+        inset 0 -1px 2px rgba(0, 0, 0, 0.06);
+    }
+
+    ui-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 6px 0;
+    }
+
+    ui-row-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    ui-divider {
+      height: 1px;
+      background-color: var(--hairline);
+      margin: 10px 0;
+    }
+
+    ui-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    ui-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      background-color: var(--control-bg);
+      color: var(--text-primary);
+      cursor: pointer;
+      user-select: none;
+      box-shadow:
+        inset 0 1px 0 var(--glass-highlight),
+        inset 0 -1px 2px rgba(0, 0, 0, 0.1);
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    ui-button:active {
+      transform: scale(0.96);
+      opacity: 0.85;
+    }
+
+    ui-button[disabled] {
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
+    ui-button[variant="primary"] {
+      background-color: var(--accent);
+      color: #ffffff;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.35),
+        inset 0 -1px 2px rgba(0, 0, 0, 0.18);
+    }
+
+    ui-button[variant="danger"] {
+      background-color: var(--danger);
+      color: #ffffff;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.3),
+        inset 0 -1px 2px rgba(0, 0, 0, 0.18);
+    }
+
+    ui-button[full] {
+      display: flex;
+      width: 100%;
+    }
+
+    button.ui-submit-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 12px 18px;
+      border: none;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 600;
+      background-color: var(--accent);
+      color: #ffffff;
+      cursor: pointer;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.35),
+        inset 0 -1px 2px rgba(0, 0, 0, 0.18);
+      transition: transform 0.12s ease, opacity 0.15s ease, background-color 0.2s ease;
+    }
+
+    button.ui-submit-btn:active {
+      transform: scale(0.96);
+      opacity: 0.85;
+    }
+
+    button.ui-submit-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Accent Swatches */
+    .accent-swatches {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .accent-swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      padding: 0;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.45),
+        0 2px 6px rgba(0, 0, 0, 0.16);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+
+    .accent-swatch:active {
+      transform: scale(0.9);
+    }
+
+    .accent-swatch[aria-pressed="true"] {
+      border-color: var(--text-primary);
+      transform: scale(1.1);
+      box-shadow:
+        0 0 0 2px var(--surface-bg),
+        0 2px 8px rgba(0, 0, 0, 0.25);
+    }
+
+    ui-input {
+      display: block;
+      margin: 6px 0;
+    }
+
+    ui-input input {
+      width: 100%;
+      padding: 12px 16px;
+      border: none;
+      outline: none;
+      border-radius: 18px;
+      font-size: 15px;
+      background-color: light-dark(rgba(118, 118, 128, 0.12), rgba(118, 118, 128, 0.24));
+      color: var(--text-primary);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    ui-input input::placeholder {
+      color: var(--text-secondary);
+    }
+
+    ui-select {
+      display: block;
+    }
+
+    ui-select select {
+      width: 100%;
+      padding: 12px 16px;
+      border: none;
+      outline: none;
+      border-radius: 18px;
+      font-size: 14px;
+      background-color: light-dark(rgba(118, 118, 128, 0.12), rgba(118, 118, 128, 0.24));
+      color: var(--text-primary);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    ui-slider {
+      display: block;
+      width: 100%;
+      margin: 8px 0;
+    }
+
+    ui-slider input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background-color: light-dark(rgba(120, 120, 128, 0.22), rgba(120, 120, 128, 0.36));
+      outline: none;
+    }
+
+    ui-slider input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background-color: #ffffff;
+      cursor: pointer;
+      box-shadow:
+        0 2px 6px rgba(0, 0, 0, 0.25),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    ui-toggle {
+      display: inline-block;
+      position: relative;
+      width: 51px;
+      height: 31px;
+      flex-shrink: 0;
+    }
+
+    ui-toggle input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    ui-toggle .track {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background-color: light-dark(rgba(120, 120, 128, 0.28), rgba(120, 120, 128, 0.4));
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.14);
+    }
+
+    ui-toggle .track::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 27px;
+      height: 27px;
+      border-radius: 50%;
+      background-color: #ffffff;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.22);
+      transition: transform 0.2s ease;
+    }
+
+    ui-toggle input:checked + .track {
+      background-color: light-dark(#34c759, #30d158);
+    }
+
+    ui-toggle input:checked + .track::after {
+      transform: translateX(20px);
+    }
+
+    .muted {
+      color: var(--text-secondary);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .small-note {
+      color: var(--text-secondary);
+      font-size: 12px;
+      line-height: 1.45;
+      margin: 8px 0 0;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin: 12px 0;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .status-box {
+      display: none;
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background-color: light-dark(rgba(118, 118, 128, 0.11), rgba(255, 255, 255, 0.06));
+      font-size: 13px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .status-box.show {
+      display: block;
+    }
+
+    .status-box.error {
+      color: var(--danger);
+      background-color: light-dark(rgba(255, 59, 48, 0.12), rgba(255, 69, 58, 0.16));
+    }
+
+    .status-box.good {
+      color: var(--good);
+      background-color: light-dark(rgba(52, 199, 89, 0.14), rgba(48, 209, 88, 0.16));
+    }
+
+    /* Thin Apple Liquid-Glass Loading Bar */
+    .progress-track {
+      display: none;
+      position: relative;
+      height: 3px;
+      border-radius: 999px;
+      background-color: light-dark(rgba(120, 120, 128, 0.18), rgba(255, 255, 255, 0.12));
+      box-shadow:
+        inset 0 0.5px 1px rgba(0, 0, 0, 0.14),
+        0 0.5px 0 var(--glass-highlight);
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .progress-track.show {
+      display: block;
+    }
+
+    .progress-fill {
+      position: relative;
+      height: 100%;
+      width: 0;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-light));
+      box-shadow:
+        inset 0 0.5px 0 rgba(255, 255, 255, 0.65),
+        0 0 8px var(--accent-glow);
+      transition: width 0.18s ease-out;
+    }
+
+    .progress-fill.indeterminate {
+      width: 38%;
+      animation: liquidGlassSlide 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+
+    @keyframes liquidGlassSlide {
+      0% { transform: translateX(-110%); }
+      50% { transform: translateX(130%); }
+      100% { transform: translateX(285%); }
+    }
+
+    .queue-item {
+      padding: 12px 14px;
+      border-radius: 18px;
+      background-color: var(--card-bg-nested);
+      margin-bottom: 10px;
+    }
+
+    .queue-title {
+      font-size: 14px;
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+
+    .queue-meta {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    .library-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .video-card {
+      background-color: var(--card-bg);
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow:
+        inset 0 1px 0 var(--glass-highlight),
+        inset 0 -1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    .thumb-btn {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      padding: 0;
+      border: 0;
+      background: light-dark(#d1d1d6, #2c2c2e);
+      position: relative;
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .thumb-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .play-pill {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      background: rgba(0, 0, 0, 0.65);
+      color: #ffffff;
+      font-size: 13px;
+    }
+
+    .video-body {
+      padding: 12px;
+    }
+
+    .video-title {
+      font-size: 14px;
+      font-weight: 650;
+      line-height: 1.35;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      overflow-wrap: anywhere;
+    }
+
+    .video-meta {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 6px;
+    }
+
+    .video-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .video-actions ui-button {
+      flex: 1;
+      padding: 8px 10px;
+      font-size: 12px;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 28px 16px;
+      border-radius: 22px;
+      background-color: var(--card-bg);
+      color: var(--text-secondary);
+    }
+
+    dialog {
+      width: min(880px, calc(100% - 24px));
+      max-height: 88dvh;
+      padding: 16px;
+      border: none;
+      border-radius: 28px;
+      background-color: var(--surface-bg);
+      color: var(--text-primary);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
+    }
+
+    dialog::backdrop {
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(6px);
+    }
+
+    video {
+      width: 100%;
+      max-height: 64dvh;
+      border-radius: 16px;
+      background: #000000;
+    }
+
+    .debug-entry {
+      padding: 10px 12px;
+      border-radius: 16px;
+      background-color: var(--card-bg-nested);
+      margin-bottom: 8px;
+      overflow-wrap: anywhere;
+    }
+
+    .debug-entry pre {
+      font-size: 11px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      max-height: 220px;
+      overflow: auto;
+      background: rgba(0, 0, 0, 0.25);
+      padding: 8px;
+      border-radius: 10px;
+      margin: 6px 0 0;
+    }
+
+    /* 1. Phone aspect ratio (default): centered bottom dock */
+    nav-bar {
+      display: flex;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      margin: 12px auto calc(12px + env(safe-area-inset-bottom));
+      background-color: light-dark(#e5e5eaa6, #2c2c2eb3);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-radius: 1200vw;
+      z-index: 1000;
+      width: min(94%, 680px);
+      box-shadow:
+        inset 0 1px 0 light-dark(rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.18)),
+        0 8px 24px rgba(0, 0, 0, 0.18);
+    }
+
+    nav-bar > * {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 6px;
+      padding: 8px 6px;
+      background-color: transparent;
+      color: light-dark(#3c3c43c7, #ebebf599);
+      border-radius: 1200vw;
+      outline: none;
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    nav-bar > *[aria-current="page"] {
+      background-color: light-dark(#ffffffeb, #48484ad9);
+      color: light-dark(#000000, #ffffff);
+      box-shadow:
+        inset 0 1px 0 light-dark(rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.22)),
+        inset 0 -1px 2px rgba(0, 0, 0, 0.12);
+    }
+
+    ui-icon {
+      margin-bottom: 3px;
+      line-height: 0;
+      fill: currentColor;
+    }
+
+    ui-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: currentColor;
+    }
+
+    /* 2. Square and slightly wider than square: align left, ~half width, same height */
+    @media (min-aspect-ratio: 9/10) {
+      body nav-bar {
+        top: auto;
+        bottom: 0;
+        left: max(20px, env(safe-area-inset-left));
+        right: auto;
+        transform: none;
+        margin: 12px 0 calc(12px + env(safe-area-inset-bottom));
+        width: min(50vw, 520px);
+      }
+    }
+
+    /* 3. iPad / Desktop: top-centered compact pill bar, icons inline to the left of text */
+    @media (min-width: 744px) and (min-height: 600px) {
+      app-container {
+        padding-top: max(76px, calc(64px + env(safe-area-inset-top)));
+      }
+
+      body nav-bar {
+        top: 0;
+        bottom: auto;
+        left: 50%;
+        right: auto;
+        transform: translateX(-50%);
+        margin: max(12px, env(safe-area-inset-top)) auto 0;
+        width: auto;
+        min-width: 0;
+        padding: 0 4px;
+      }
+
+      nav-bar > * {
+        flex: 0 0 auto;
+        flex-direction: row;
+        gap: 6px;
+        margin: 5px 4px;
+        padding: 7px 14px;
+      }
+
+      nav-bar ui-icon {
+        margin-bottom: 0;
+      }
+
+      nav-bar ui-icon svg {
+        width: 15px;
+        height: 15px;
+      }
+
+      nav-bar ui-label {
+        font-size: 13px;
+        white-space: nowrap;
+      }
+    }
+
+    @media (min-width: 760px) {
+      .library-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 540px) {
+      app-container {
+        width: 96%;
+        margin-top: max(12px, env(safe-area-inset-top));
+        height: calc(100dvh - max(12px, env(safe-area-inset-top)) - max(8px, env(safe-area-inset-bottom)));
+        border-radius: 34px;
+        padding:
+          max(18px, calc(8px + env(safe-area-inset-top)))
+          max(12px, env(safe-area-inset-right))
+          calc(112px + env(safe-area-inset-bottom))
+          max(12px, env(safe-area-inset-left));
+      }
+      .options-grid {
+        grid-template-columns: 1fr;
+      }
+      .library-grid {
+        gap: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <svg style="display: none;">
+    <symbol id="icon-home" viewBox="0 0 24 24">
+      <path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3l9-8z"/>
+    </symbol>
+    <symbol id="icon-library" viewBox="0 0 24 24">
+      <path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-4 7l-4.5 2.75V6.25L16 9z"/>
+    </symbol>
+    <symbol id="icon-download" viewBox="0 0 24 24">
+      <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/>
+    </symbol>
+    <symbol id="icon-settings" viewBox="0 0 24 24">
+      <path d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.02 7.02 0 0 0-1.62-.94l-.36-2.54a.5.5 0 0 0-.49-.42h-3.84a.5.5 0 0 0-.49.42l-.36 2.54c-.58.23-1.13.54-1.62.94l-2.39-.96a.5.5 0 0 0-.6.22L2.71 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.13.22.39.3.6.22l2.39-.96c.49.4 1.04.71 1.62.94l.36 2.54c.05.24.25.42.49.42h3.84c.24 0 .44-.18.49-.42l.36-2.54c.58-.23 1.13-.54 1.62-.94l2.39.96c.22.08.47 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/>
+    </symbol>
+  </svg>
+
+  <app-container>
+    <!-- 1. HOME (All-in-one view) -->
+    <page-home>
+      <ui-row>
+        <ui-title>Offline Video Library</ui-title>
+        <ui-badge id="homeCountBadge">0 videos</ui-badge>
+      </ui-row>
+      <p class="muted" style="margin: 4px 8px 14px;">
+        Save videos for offline playback, manage your local library, and adjust app settings in one place.
+      </p>
+
+      <ui-subtitle>Quick Download</ui-subtitle>
+      <ui-card id="homeDownloaderMount"></ui-card>
+
+      <ui-subtitle>Recent Saved Videos</ui-subtitle>
+      <section id="homeLibraryPreview" class="library-grid" aria-live="polite"></section>
+    </page-home>
+
+    <!-- 2. LIBRARY (Videos view) -->
+    <page-library hidden>
+      <ui-row>
+        <ui-title>Library</ui-title>
+        <ui-badge id="libraryCountBadge">Loading…</ui-badge>
+      </ui-row>
+
+      <ui-card>
+        <ui-row-wrap>
+          <ui-button id="refreshBtn">Refresh</ui-button>
+          <ui-button id="goDownloadBtn" variant="primary">New Download</ui-button>
+          <ui-button id="clearBtn" variant="danger">Delete All</ui-button>
+        </ui-row-wrap>
+        <ui-divider></ui-divider>
+        <ui-row>
+          <span class="muted">Stored on this device</span>
+          <strong id="storageUsed">Calculating…</strong>
+        </ui-row>
+      </ui-card>
+
+      <section id="libraryGrid" class="library-grid" aria-live="polite"></section>
+      <p class="small-note" style="padding: 0 8px;">
+        Videos live in this browser's private IndexedDB storage. Export important files to Files as a backup.
+      </p>
+    </page-library>
+
+    <!-- 3. DOWNLOADER (Input at top, downloading list below) -->
+    <page-downloader hidden>
+      <ui-title>Downloader</ui-title>
+
+      <ui-subtitle>New Download</ui-subtitle>
+      <ui-card id="downloaderMount"></ui-card>
+
+      <ui-subtitle>Downloads &amp; Activity</ui-subtitle>
+      <ui-card>
+        <ui-row style="margin-bottom: 8px;">
+          <strong id="downloadQueueSummary">No downloads yet</strong>
+          <ui-button id="clearQueueBtn">Clear List</ui-button>
+        </ui-row>
+        <div id="downloadQueueList">
+          <div class="muted">Enter a video URL above to start a download. Active progress and completed items will appear here.</div>
+        </div>
+      </ui-card>
+    </page-downloader>
+
+    <!-- 4. SETTINGS -->
+    <page-settings hidden>
+      <ui-title>Settings</ui-title>
+
+      <ui-subtitle>Appearance</ui-subtitle>
+      <ui-card>
+        <ui-row>
+          <span>Color Scheme</span>
+          <div style="min-width: 150px;">
+            <ui-select>
+              <select id="themeSelect">
+                <option value="auto">System (Auto)</option>
+                <option value="light">Light</option>
+                <option value="dark">Dark</option>
+              </select>
+            </ui-select>
+          </div>
+        </ui-row>
+        <ui-divider></ui-divider>
+        <ui-row style="flex-wrap: wrap;">
+          <span>Accent Color</span>
+          <div class="accent-swatches" id="accentSwatches" role="group" aria-label="Accent color"></div>
+        </ui-row>
+        <ui-divider></ui-divider>
+        <ui-row>
+          <span>Surface Blur</span>
+          <ui-badge id="blurValue">16px</ui-badge>
+        </ui-row>
+        <ui-slider>
+          <input id="blurSlider" type="range" min="0" max="32" value="16">
+        </ui-slider>
+      </ui-card>
+
+      <ui-subtitle>App &amp; Storage</ui-subtitle>
+      <ui-card>
+        <ui-row>
+          <span>Install PWA</span>
+          <ui-button id="installBtn" variant="primary">Install App</ui-button>
+        </ui-row>
+        <ui-divider></ui-divider>
+        <ui-row>
+          <span>Request Persistent Storage</span>
+          <ui-toggle>
+            <input id="persistToggle" type="checkbox">
+            <span class="track"></span>
+          </ui-toggle>
+        </ui-row>
+        <ui-divider></ui-divider>
+        <ui-row>
+          <span>Diagnostics &amp; Logs</span>
+          <ui-button id="openDebugBtn">Open Debug Log</ui-button>
+        </ui-row>
+        <ui-divider></ui-divider>
+        <ui-button id="settingsClearBtn" variant="danger" full>Delete All Saved Videos</ui-button>
+      </ui-card>
+    </page-settings>
+  </app-container>
+
+  <!-- Shared Downloader Form Template (moved between Home and Downloader tabs) -->
+  <div id="sharedDownloaderBox" hidden>
+    <form id="downloadForm">
+      <label class="field-label" for="videoUrl">Video URL</label>
+      <ui-input>
+        <input id="videoUrl" type="url" required placeholder="Paste a video link…" autocomplete="url">
+      </ui-input>
+
+      <div class="options-grid">
+        <div>
+          <label class="field-label" for="quality">Video Quality</label>
+          <ui-select>
+            <select id="quality">
+              <option value="auto">Best available</option>
+              <option value="144">144p</option>
+              <option value="240">240p</option>
+              <option value="360">360p</option>
+              <option value="480">480p</option>
+              <option value="720">720p HD</option>
+              <option value="1080">1080p Full HD</option>
+            </select>
+          </ui-select>
+        </div>
+
+        <div>
+          <label class="field-label" for="compression">Storage Option</label>
+          <ui-select>
+            <select id="compression">
+              <option value="original">Keep original quality</option>
+              <option value="smaller">Smaller file (not automatic)</option>
+            </select>
+          </ui-select>
+        </div>
+      </div>
+
+      <p class="small-note" id="qualityNote">
+        Quality options depend on the formats the download service provides.
+      </p>
+
+      <div style="margin-top: 12px;">
+        <button id="resolveBtn" type="submit" class="ui-submit-btn">Find &amp; Download Video</button>
+      </div>
+    </form>
+
+    <div id="status" class="status-box" role="status" aria-live="polite"></div>
+    <div id="progress" class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100">
+      <div id="progressBar" class="progress-fill"></div>
+    </div>
+  </div>
+
+  <!-- Video Player Dialog -->
+  <dialog id="playerDialog">
+    <ui-row style="padding-top: 0; margin-bottom: 10px;">
+      <strong id="playerTitle" style="font-size: 15px; overflow-wrap: anywhere;">Video</strong>
+      <ui-button id="closePlayer">Close</ui-button>
+    </ui-row>
+    <video id="player" controls playsinline></video>
+    <p class="small-note">Playing from local IndexedDB storage. No internet connection required.</p>
+  </dialog>
+
+  <!-- Debug Log Dialog -->
+  <dialog id="debugDialog">
+    <ui-row style="padding-top: 0; margin-bottom: 10px;">
+      <div>
+        <strong style="font-size: 17px;">Debug Log</strong>
+        <div id="debugSummary" class="small-note" style="margin-top: 2px;">Loading logs…</div>
+      </div>
+      <ui-button id="closeDebug">Close</ui-button>
+    </ui-row>
+    <ui-row-wrap style="margin-bottom: 12px;">
+      <ui-button id="copyDebugBtn" variant="primary">Copy Logs</ui-button>
+      <ui-button id="testWorkerBtn">Test Worker</ui-button>
+      <ui-button id="clearDebugBtn" variant="danger">Clear Logs</ui-button>
+    </ui-row-wrap>
+    <div id="debugLogs" aria-live="polite"></div>
+  </dialog>
+
+  <!-- Navigation Bar -->
+  <nav-bar>
+    <nav-home aria-current="page">
+      <ui-icon><svg viewBox="0 0 24 24" width="20" height="20"><use href="#icon-home"></use></svg></ui-icon>
+      <ui-label>Home</ui-label>
+    </nav-home>
+    <nav-library>
+      <ui-icon><svg viewBox="0 0 24 24" width="20" height="20"><use href="#icon-library"></use></svg></ui-icon>
+      <ui-label>Library</ui-label>
+    </nav-library>
+    <nav-downloader>
+      <ui-icon><svg viewBox="0 0 24 24" width="20" height="20"><use href="#icon-download"></use></svg></ui-icon>
+      <ui-label>Downloader</ui-label>
+    </nav-downloader>
+    <nav-settings>
+      <ui-icon><svg viewBox="0 0 24 24" width="20" height="20"><use href="#icon-settings"></use></svg></ui-icon>
+      <ui-label>Settings</ui-label>
+    </nav-settings>
+  </nav-bar>
+
+  <script>
+    "use strict";
+
+    const API = "https://youtubedownloader.g7bv2669rf.workers.dev";
+    const DB_NAME = "offline-video-library";
+    const DB_VERSION = 1;
+    const STORE = "videos";
+    const QUALITY_LEVELS = [144, 240, 360, 480, 720, 1080];
+    const DEBUG_KEY = "offline-video-library-debug-v1";
+    const ACCENT_KEY = "offline-video-library-accent-v1";
+    const MAX_DEBUG_ENTRIES = 250;
+    const $ = id => document.getElementById(id);
+
+    const ACCENTS = [
+      { id: "blue",   name: "Blue",   light: "#007aff", dark: "#0a84ff", lightGrad: "#4da3ff", darkGrad: "#64b5ff", rgbL: "0, 122, 255",  rgbD: "10, 132, 255" },
+      { id: "purple", name: "Purple", light: "#af52de", dark: "#bf5af2", lightGrad: "#cf88f0", darkGrad: "#da8fff", rgbL: "175, 82, 222", rgbD: "191, 90, 242" },
+      { id: "pink",   name: "Pink",   light: "#ff2d55", dark: "#ff375f", lightGrad: "#ff708d", darkGrad: "#ff7b96", rgbL: "255, 45, 85",  rgbD: "255, 55, 95" },
+      { id: "red",    name: "Red",    light: "#ff3b30", dark: "#ff453a", lightGrad: "#ff756b", darkGrad: "#ff8078", rgbL: "255, 59, 48",  rgbD: "255, 69, 58" },
+      { id: "orange", name: "Orange", light: "#ff9500", dark: "#ff9f0a", lightGrad: "#ffb84d", darkGrad: "#ffbe55", rgbL: "255, 149, 0",  rgbD: "255, 159, 10" },
+      { id: "green",  name: "Green",  light: "#34c759", dark: "#30d158", lightGrad: "#6be088", darkGrad: "#6ee88c", rgbL: "52, 199, 89",  rgbD: "48, 209, 88" },
+      { id: "teal",   name: "Teal",   light: "#00b4d8", dark: "#32ade6", lightGrad: "#64d2ff", darkGrad: "#70d7ff", rgbL: "0, 180, 216",  rgbD: "50, 173, 230" }
+    ];
+
+    let db;
+    let currentObjectURL = null;
+    let currentPlayingId = null;
+    let resolved = null;
+    let availableFormats = [];
+    let installPrompt = null;
+    let debugEntries = [];
+    let downloadItems = [];
+    let isBusy = false;
+
+    // Accent Color Picker
+    function applyAccent(id) {
+      const a = ACCENTS.find(x => x.id === id) || ACCENTS[0];
+      const root = document.documentElement.style;
+      root.setProperty("--accent", `light-dark(${a.light}, ${a.dark})`);
+      root.setProperty("--accent-light", `light-dark(${a.lightGrad}, ${a.darkGrad})`);
+      root.setProperty("--accent-soft", `light-dark(rgba(${a.rgbL}, 0.14), rgba(${a.rgbD}, 0.25))`);
+      root.setProperty("--accent-glow", `light-dark(rgba(${a.rgbL}, 0.35), rgba(${a.rgbD}, 0.45))`);
+      try { localStorage.setItem(ACCENT_KEY, a.id); } catch {}
+      document.querySelectorAll(".accent-swatch").forEach(btn => {
+        btn.setAttribute("aria-pressed", String(btn.dataset.accent === a.id));
+      });
+    }
+
+    function initAccentSwatches() {
+      const wrap = $("accentSwatches");
+      if (!wrap) return;
+      wrap.replaceChildren();
+      for (const a of ACCENTS) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "accent-swatch";
+        btn.dataset.accent = a.id;
+        btn.title = a.name;
+        btn.setAttribute("aria-label", a.name + " accent");
+        btn.setAttribute("aria-pressed", "false");
+        btn.style.backgroundColor = a.light;
+        btn.addEventListener("click", () => applyAccent(a.id));
+        wrap.append(btn);
+      }
+      let saved = "blue";
+      try { saved = localStorage.getItem(ACCENT_KEY) || "blue"; } catch {}
+      applyAccent(saved);
+    }
+
+    // Navigation & UI accessibility
+    const pages = Array.from(document.querySelectorAll("app-container > *"));
+    const navItems = Array.from(document.querySelectorAll("nav-bar > *"));
+    const downloaderBox = $("sharedDownloaderBox");
+
+    function mountDownloaderForPage(pageName) {
+      downloaderBox.hidden = false;
+      if (pageName === "downloader") {
+        $("downloaderMount").append(downloaderBox);
+      } else {
+        $("homeDownloaderMount").append(downloaderBox);
+      }
+    }
+
+    function showPage(name) {
+      const targetPageTag = `page-${name}`;
+      const targetNavTag = `nav-${name}`;
+
+      pages.forEach(page => {
+        page.hidden = page.tagName.toLowerCase() !== targetPageTag;
+      });
+
+      navItems.forEach(nav => {
+        if (nav.tagName.toLowerCase() === targetNavTag) {
+          nav.setAttribute("aria-current", "page");
+        } else {
+          nav.removeAttribute("aria-current");
+        }
+      });
+
+      if (name === "home" || name === "downloader") {
+        mountDownloaderForPage(name);
+      }
+      if (name === "home" || name === "library") {
+        renderLibrary();
+      }
+    }
+
+    navItems.forEach(nav => {
+      const tag = nav.tagName.toLowerCase();
+      if (!tag.startsWith("nav-")) return;
+      const name = tag.slice(4);
+      nav.setAttribute("role", "button");
+      nav.setAttribute("tabindex", "0");
+      nav.addEventListener("click", () => showPage(name));
+      nav.addEventListener("keydown", e => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          showPage(name);
+        }
+      });
+    });
+
+    document.querySelectorAll("ui-button").forEach(btn => {
+      btn.setAttribute("role", "button");
+      btn.setAttribute("tabindex", "0");
+      btn.addEventListener("keydown", e => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          if (!btn.hasAttribute("disabled")) btn.click();
+        }
+      });
+    });
+
+    // Logging & Diagnostics
+    function safeError(error) {
+      return {
+        name: error?.name || "Error",
+        message: error?.message || String(error || "Unknown error"),
+        stack: error?.stack || ""
+      };
+    }
+
+    function debugLog(level, message, details = null) {
+      const entry = {
+        time: new Date().toISOString(),
+        level,
+        message: String(message),
+        details: details == null ? null : details
+      };
+      debugEntries.push(entry);
+      if (debugEntries.length > MAX_DEBUG_ENTRIES) {
+        debugEntries = debugEntries.slice(-MAX_DEBUG_ENTRIES);
+      }
+      try {
+        localStorage.setItem(DEBUG_KEY, JSON.stringify(debugEntries));
+      } catch {}
+      renderDebugLogs();
+    }
+
+    function debugError(context, error, extra = {}) {
+      const info = safeError(error);
+      debugLog("error", `${context}: ${info.name}: ${info.message}`, { ...extra, ...info });
+    }
+
+    function loadDebugLogs() {
+      try {
+        const stored = JSON.parse(localStorage.getItem(DEBUG_KEY) || "[]");
+        if (Array.isArray(stored)) debugEntries = stored.slice(-MAX_DEBUG_ENTRIES);
+      } catch {
+        debugEntries = [];
+      }
+      renderDebugLogs();
+    }
+
+    function renderDebugLogs() {
+      const list = $("debugLogs");
+      if (!list) return;
+      list.replaceChildren();
+      const errors = debugEntries.filter(e => e.level === "error").length;
+      const warnings = debugEntries.filter(e => e.level === "warn").length;
+      $("debugSummary").textContent =
+        `${debugEntries.length} events · ${errors} errors · ${warnings} warnings`;
+
+      if (!debugEntries.length) {
+        const empty = document.createElement("div");
+        empty.className = "muted";
+        empty.textContent = "No events yet.";
+        list.append(empty);
+        return;
+      }
+
+      for (const entry of debugEntries) {
+        const item = document.createElement("div");
+        item.className = "debug-entry";
+        const head = document.createElement("div");
+        head.style.display = "flex";
+        head.style.justifyContent = "space-between";
+        head.style.gap = "8px";
+        head.innerHTML = `<strong>[${(entry.level || "info").toUpperCase()}]</strong><span class="muted">${new Date(entry.time).toLocaleTimeString()}</span>`;
+        const msg = document.createElement("div");
+        msg.style.marginTop = "4px";
+        msg.textContent = entry.message;
+        item.append(head, msg);
+
+        if (entry.details != null) {
+          const details = document.createElement("details");
+          const summary = document.createElement("summary");
+          summary.className = "small-note";
+          summary.style.cursor = "pointer";
+          summary.textContent = "Technical details";
+          const pre = document.createElement("pre");
+          pre.textContent = typeof entry.details === "string"
+            ? entry.details
+            : JSON.stringify(entry.details, null, 2);
+          details.append(summary, pre);
+          item.append(details);
+        }
+        list.append(item);
+      }
+    }
+
+    function shortURL(value) {
+      try {
+        const u = new URL(value);
+        if (u.searchParams.size > 0) {
+          return u.origin + u.pathname + " [query hidden]";
+        }
+        return u.href.length > 350 ? u.href.slice(0, 350) + "…" : u.href;
+      } catch {
+        return String(value || "").slice(0, 350);
+      }
+    }
+
+    async function readResponseError(response) {
+      const contentType = response.headers.get("content-type") || "";
+      const text = await response.text().catch(() => "");
+      let parsed = null;
+      try { parsed = text ? JSON.parse(text) : null; } catch {}
+      const message = parsed?.error || parsed?.message || parsed?.detail ||
+        parsed?.details || (text && !contentType.includes("text/html") ? text : "");
+      return {
+        status: response.status,
+        statusText: response.statusText,
+        url: shortURL(response.url),
+        contentType,
+        stage: parsed?.stage || parsed?.step || parsed?.where || null,
+        error: parsed?.error || null,
+        message: typeof message === "string" ? message : JSON.stringify(message),
+        responseBody: text.slice(0, 6000)
+      };
+    }
+
+    async function diagnosticFetch(url, options = {}, label = "Request") {
+      const started = Date.now();
+      debugLog("info", `${label} started`, { url: shortURL(url), method: options.method || "GET" });
+      let response;
+      try {
+        response = await fetch(url, options);
+      } catch (error) {
+        debugError(`${label} failed before response`, error, {
+          url: shortURL(url),
+          durationMs: Date.now() - started
+        });
+        throw error;
+      }
+      debugLog(response.ok ? "info" : "error",
+        `${label}: HTTP ${response.status} (${Date.now() - started} ms)`,
+        {
+          url: shortURL(response.url || url),
+          status: response.status,
+          contentType: response.headers.get("content-type"),
+          contentLength: response.headers.get("content-length")
+        });
+      return response;
+    }
+
+    window.addEventListener("error", event => {
+      debugLog("error", "JS error: " + (event.message || "Unknown error"), {
+        file: event.filename || "",
+        line: event.lineno || null,
+        error: safeError(event.error)
+      });
+    });
+
+    window.addEventListener("unhandledrejection", event => {
+      debugError("Unhandled promise rejection", event.reason);
+    });
+
+    // Status, Progress & Queue List
+    function setStatus(message, type = "") {
+      const el = $("status");
+      el.textContent = message;
+      el.className = "status-box show " + type;
+    }
+
+    function clearStatus() {
+      $("status").className = "status-box";
+      $("status").textContent = "";
+    }
+
+    function setProgress(value, show = true, indeterminate = false) {
+      const track = $("progress");
+      const bar = $("progressBar");
+      track.classList.toggle("show", show);
+      if (!show) {
+        bar.classList.remove("indeterminate");
+        bar.style.width = "0";
+        track.removeAttribute("aria-valuenow");
+        return;
+      }
+      if (indeterminate) {
+        bar.classList.add("indeterminate");
+        bar.style.width = "";
+        track.removeAttribute("aria-valuenow");
+      } else {
+        bar.classList.remove("indeterminate");
+        const clamped = Math.max(0, Math.min(100, value));
+        bar.style.width = clamped + "%";
+        track.setAttribute("aria-valuenow", String(Math.round(clamped)));
+      }
+    }
+
+    function renderDownloadQueue() {
+      const list = $("downloadQueueList");
+      const summary = $("downloadQueueSummary");
+      const activeCount = downloadItems.filter(i => i.state === "active").length;
+      summary.textContent = downloadItems.length
+        ? `${downloadItems.length} tracked (${activeCount} active)`
+        : "No downloads yet";
+
+      if (!downloadItems.length) {
+        list.innerHTML = `<div class="muted">Enter a video URL above to start a download. Active progress and completed items will appear here.</div>`;
+        return;
+      }
+
+      list.replaceChildren();
+      for (const item of downloadItems) {
+        const row = document.createElement("div");
+        row.className = "queue-item";
+        row.innerHTML = `
+          <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;">
+            <div class="queue-title">${escapeHtml(item.title)}</div>
+            <ui-badge>${escapeHtml(item.stateLabel)}</ui-badge>
+          </div>
+          <div class="queue-meta">${escapeHtml(item.detail)}</div>
+        `;
+        list.append(row);
+      }
+    }
+
+    function upsertQueueItem(id, patch) {
+      const idx = downloadItems.findIndex(i => i.id === id);
+      if (idx === -1) {
+        downloadItems.unshift({ id, ...patch });
+      } else {
+        downloadItems[idx] = { ...downloadItems[idx], ...patch };
+      }
+      renderDownloadQueue();
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // URL & Format Helpers
+    function humanBytes(bytes) {
+      if (!Number.isFinite(bytes) || bytes < 0) return "Unknown size";
+      if (bytes < 1024) return bytes + " B";
+      const units = ["KB", "MB", "GB", "TB"];
+      let n = bytes / 1024, i = 0;
+      while (n >= 1024 && i < units.length - 1) { n /= 1024; i++; }
+      return n.toFixed(n >= 100 ? 0 : 1) + " " + units[i];
+    }
+
+    function safeName(value) {
+      return (value || "video")
+        .replace(/[\\/:*?"<>|\u0000-\u001f]/g, "_")
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, 140) || "video";
+    }
+
+    function validateURL(value) {
+      try {
+        const u = new URL(value);
+        return ["http:", "https:"].includes(u.protocol) && Boolean(u.hostname);
+      } catch {
+        return false;
+      }
+    }
+
+    // IndexedDB Storage
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open(DB_NAME, DB_VERSION);
+        request.onupgradeneeded = () => {
+          const database = request.result;
+          if (!database.objectStoreNames.contains(STORE)) {
+            const store = database.createObjectStore(STORE, { keyPath: "id", autoIncrement: true });
+            store.createIndex("savedAt", "savedAt");
+          }
+        };
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    function requestPromise(request) {
+      return new Promise((resolve, reject) => {
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    const allVideos = () => requestPromise(db.transaction(STORE, "readonly").objectStore(STORE).getAll());
+    const getVideo = id => requestPromise(db.transaction(STORE, "readonly").objectStore(STORE).get(Number(id)));
+    const saveVideo = record => requestPromise(db.transaction(STORE, "readwrite").objectStore(STORE).add(record));
+    const deleteVideo = id => requestPromise(db.transaction(STORE, "readwrite").objectStore(STORE).delete(Number(id)));
+    const clearVideos = () => requestPromise(db.transaction(STORE, "readwrite").objectStore(STORE).clear());
+
+    // Resolver & Downloader Logic
+    function formatHeight(format) {
+      const raw = format.height ?? format.videoHeight ?? format.resolutionHeight;
+      if (Number(raw) > 0) return Number(raw);
+      const text = String(format.quality || format.resolution || format.label || "");
+      const match = text.match(/(\d{3,4})\s*p/i) || text.match(/(\d{3,4})\s*[x×]\s*\d{3,4}/i);
+      return match ? Number(match[1]) : 0;
+    }
+
+    function formatURL(format) {
+      return format.url || format.downloadUrl || format.download_url || format.directUrl || format.mediaUrl || format.src || "";
+    }
+
+    function findFormats(data) {
+      const possible = [data.formats, data.media, data.downloads, data.qualities, data.result?.formats, data.data?.formats, data.data?.media];
+      for (const item of possible) {
+        if (Array.isArray(item)) {
+          const formats = item.map(f => typeof f === "string"
+            ? { url: f, height: 0, label: "Available format" }
+            : { ...f, height: formatHeight(f), url: formatURL(f) }).filter(f => f.url);
+          if (formats.length) return formats;
+        }
+      }
+      const one = data.downloadUrl || data.download_url || data.mediaUrl || data.url || data.data?.downloadUrl || data.data?.url;
+      return one ? [{ url: one, height: formatHeight(data), label: "Best available" }] : [];
+    }
+
+    function updateQualityOptions() {
+      const select = $("quality");
+      const requested = select.value;
+      select.replaceChildren();
+      const best = document.createElement("option");
+      best.value = "auto";
+      best.textContent = "Best available";
+      select.append(best);
+
+      const heights = [...new Set(availableFormats.map(f => f.height).filter(Boolean))].sort((a, b) => a - b);
+      if (heights.length) {
+        for (const height of heights) {
+          const opt = document.createElement("option");
+          opt.value = String(height);
+          opt.textContent = height + "p" + (height >= 720 ? " HD" : "");
+          select.append(opt);
+        }
+        $("qualityNote").textContent = "Only resolutions reported by the service are selectable.";
+      } else {
+        for (const height of QUALITY_LEVELS) {
+          const opt = document.createElement("option");
+          opt.value = String(height);
+          opt.textContent = height + "p — not confirmed";
+          opt.disabled = true;
+          select.append(opt);
+        }
+        $("qualityNote").textContent = "Single download format returned; exact resolution selection is unavailable.";
+      }
+      select.value = [...select.options].some(o => o.value === requested && !o.disabled) ? requested : "auto";
+    }
+
+    function chooseFormat() {
+      const requested = $("quality").value;
+      if (requested === "auto") {
+        return availableFormats.slice().sort((a, b) => (b.height || 0) - (a.height || 0))[0];
+      }
+      return availableFormats.find(f => f.height === Number(requested)) || null;
+    }
+
+    async function resolveVideo(url) {
+      const endpoint = new URL("/api/info", API);
+      endpoint.searchParams.set("url", url);
+      const response = await diagnosticFetch(endpoint.href, { headers: { Accept: "application/json" } }, "Resolve video");
+      if (!response.ok) {
+        const diagnostic = await readResponseError(response);
+        debugLog("error", "Resolver error response", diagnostic);
+        throw new Error(`Resolver HTTP ${response.status}.${diagnostic.message ? " " + diagnostic.message : ""}`);
+      }
+      const data = await response.json();
+      if (!data || data.ok === false || data.success === false || data.error) {
+        throw new Error(data?.error || data?.message || "The resolver couldn't process this link.");
+      }
+      const formats = findFormats(data);
+      if (!formats.length) {
+        throw new Error("The resolver returned no downloadable media URL.");
+      }
+      return {
+        title: data.title || data.data?.title || data.metadata?.title || "Untitled video",
+        thumbnail: data.thumbnail || data.thumbnailUrl || data.data?.thumbnail || "",
+        sourceURL: url,
+        formats
+      };
+    }
+
+    async function downloadResolved(queueId) {
+      if (!resolved) return;
+      const format = chooseFormat();
+      if (!format) {
+        const msg = "Selected resolution isn't available for this video.";
+        setStatus(msg, "error");
+        upsertQueueItem(queueId, { state: "error", stateLabel: "Error", detail: msg });
+        return;
+      }
+      if ($("compression").value === "smaller") {
+        const msg = "Compression isn't enabled in this build. Choose 'Keep original quality'.";
+        setStatus(msg, "error");
+        upsertQueueItem(queueId, { state: "error", stateLabel: "Skipped", detail: msg });
+        return;
+      }
+
+      setProgress(0, true, true);
+      setStatus("Downloading video stream… Keep this page open until finished.");
+      upsertQueueItem(queueId, {
+        title: resolved.title,
+        state: "active",
+        stateLabel: "Downloading",
+        detail: `Quality: ${format.height ? format.height + "p" : "Best available"}`
+      });
+
+      const mediaResponse = await diagnosticFetch(format.url, {}, "Video stream request");
+      if (!mediaResponse.ok) {
+        const diagnostic = await readResponseError(mediaResponse);
+        throw new Error(`Stream HTTP ${mediaResponse.status}${diagnostic.message ? ": " + diagnostic.message : ""}`);
+      }
+      if (!mediaResponse.body) {
+        throw new Error("Browser could not read the download stream.");
+      }
+
+      const contentType = mediaResponse.headers.get("content-type") || "";
+      if (/text\/html|application\/json/i.test(contentType)) {
+        throw new Error("Stream returned HTML or JSON instead of video data.");
+      }
+
+      const total = Number(mediaResponse.headers.get("content-length")) || 0;
+      const reader = mediaResponse.body.getReader();
+      const chunks = [];
+      let received = 0;
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        chunks.push(value);
+        received += value.byteLength;
+        if (total) {
+          const pct = (received / total) * 100;
+          setProgress(pct, true, false);
+          const statusMsg = `Downloading… ${humanBytes(received)} of ${humanBytes(total)} (${Math.round(pct)}%)`;
+          setStatus(statusMsg);
+          upsertQueueItem(queueId, { state: "active", stateLabel: `${Math.round(pct)}%`, detail: statusMsg });
+        } else {
+          setProgress(0, true, true);
+          const statusMsg = `Downloading… ${humanBytes(received)} received`;
+          setStatus(statusMsg);
+          upsertQueueItem(queueId, { state: "active", stateLabel: "Active", detail: statusMsg });
+        }
+      }
+
+      const blob = new Blob(chunks, { type: contentType.includes("video") ? contentType : "video/mp4" });
+      if (!blob.size) throw new Error("Downloaded file was empty.");
+
+      const record = {
+        title: resolved.title,
+        sourceURL: resolved.sourceURL,
+        thumbnail: resolved.thumbnail,
+        quality: format.height ? format.height + "p" : "Best available",
+        mimeType: blob.type || "video/mp4",
+        filename: safeName(resolved.title) + ".mp4",
+        size: blob.size,
+        blob,
+        savedAt: Date.now()
+      };
+
+      await saveVideo(record);
+      setProgress(100, true, false);
+      const doneMsg = `Saved offline: ${record.title} (${humanBytes(record.size)})`;
+      setStatus(doneMsg, "good");
+      upsertQueueItem(queueId, {
+        title: record.title,
+        state: "done",
+        stateLabel: "Saved",
+        detail: `${record.quality} · ${humanBytes(record.size)}`
+      });
+
+      $("videoUrl").value = "";
+      resolved = null;
+      availableFormats = [];
+      await renderLibrary();
+      setTimeout(() => setProgress(0, false, false), 900);
+    }
+
+    $("downloadForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      if (isBusy) return;
+      clearStatus();
+
+      const raw = $("videoUrl").value.trim();
+      if (!validateURL(raw)) {
+        setStatus("Enter a valid http or https video link.", "error");
+        return;
+      }
+
+      const queueId = String(Date.now());
+      isBusy = true;
+      $("resolveBtn").disabled = true;
+      $("resolveBtn").textContent = "Resolving…";
+      setProgress(0, true, true);
+      setStatus("Finding video details…");
+      upsertQueueItem(queueId, {
+        title: shortURL(raw),
+        state: "active",
+        stateLabel: "Finding",
+        detail: "Contacting resolver…"
+      });
+
+      try {
+        resolved = await resolveVideo(raw);
+        availableFormats = resolved.formats;
+        updateQualityOptions();
+        $("resolveBtn").textContent = "Downloading…";
+        await downloadResolved(queueId);
+      } catch (error) {
+        debugError("Download workflow failed", error);
+        const msg = (error?.message || "Download failed.") +
+          (error instanceof TypeError ? " Check network or CORS settings in Debug." : "");
+        setStatus(msg, "error");
+        upsertQueueItem(queueId, { state: "error", stateLabel: "Failed", detail: msg });
+        setProgress(0, false, false);
+      } finally {
+        isBusy = false;
+        $("resolveBtn").disabled = false;
+        $("resolveBtn").textContent = "Find & Download Video";
+      }
+    });
+
+    $("clearQueueBtn").addEventListener("click", () => {
+      downloadItems = downloadItems.filter(i => i.state === "active");
+      renderDownloadQueue();
+    });
+
+    // Library Rendering & Playback
+    function makeVideoCard(video) {
+      const card = document.createElement("article");
+      card.className = "video-card";
+
+      const thumbBtn = document.createElement("button");
+      thumbBtn.className = "thumb-btn";
+      thumbBtn.type = "button";
+      thumbBtn.title = "Play offline";
+      if (video.thumbnail) {
+        const img = document.createElement("img");
+        img.src = video.thumbnail;
+        img.alt = "";
+        img.loading = "lazy";
+        img.onerror = () => img.remove();
+        thumbBtn.append(img);
+      }
+      const playPill = document.createElement("span");
+      playPill.className = "play-pill";
+      playPill.textContent = "▶";
+      thumbBtn.append(playPill);
+      thumbBtn.addEventListener("click", () => playVideo(video.id));
+
+      const body = document.createElement("div");
+      body.className = "video-body";
+
+      const title = document.createElement("div");
+      title.className = "video-title";
+      title.textContent = video.title || "Untitled video";
+
+      const meta = document.createElement("div");
+      meta.className = "video-meta";
+      meta.textContent = `${video.quality || "Video"} · ${humanBytes(video.size)} · ${new Date(video.savedAt).toLocaleDateString()}`;
+
+      const actions = document.createElement("div");
+      actions.className = "video-actions";
+
+      const playBtn = document.createElement("ui-button");
+      playBtn.setAttribute("variant", "primary");
+      playBtn.textContent = "Play";
+      playBtn.addEventListener("click", () => playVideo(video.id));
+
+      const exportBtn = document.createElement("ui-button");
+      exportBtn.textContent = "Export";
+      exportBtn.addEventListener("click", () => exportVideo(video.id));
+
+      const delBtn = document.createElement("ui-button");
+      delBtn.setAttribute("variant", "danger");
+      delBtn.textContent = "Delete";
+      delBtn.addEventListener("click", async () => {
+        if (!confirm(`Delete "${video.title}" from this device?`)) return;
+        await deleteVideo(video.id);
+        if ($("playerDialog").open && currentPlayingId === video.id) closePlayer();
+        await renderLibrary();
+      });
+
+      actions.append(playBtn, exportBtn, delBtn);
+      body.append(title, meta, actions);
+      card.append(thumbBtn, body);
+      return card;
+    }
+
+    async function renderLibrary() {
+      if (!db) return;
+      const grid = $("libraryGrid");
+      const preview = $("homeLibraryPreview");
+      grid.replaceChildren();
+      preview.replaceChildren();
+
+      try {
+        const videos = await allVideos();
+        videos.sort((a, b) => b.savedAt - a.savedAt);
+        const label = videos.length + (videos.length === 1 ? " video" : " videos");
+        $("libraryCountBadge").textContent = label;
+        $("homeCountBadge").textContent = label;
+
+        if (!videos.length) {
+          const empty = document.createElement("div");
+          empty.className = "empty-state";
+          empty.innerHTML = `<strong>No saved videos yet</strong><div class="small-note">Download a video to watch it offline anytime.</div>`;
+          grid.append(empty);
+          preview.append(empty.cloneNode(true));
+        } else {
+          for (const v of videos) grid.append(makeVideoCard(v));
+          for (const v of videos.slice(0, 3)) preview.append(makeVideoCard(v));
+        }
+
+        const totalBytes = videos.reduce((sum, v) => sum + (v.size || v.blob?.size || 0), 0);
+        $("storageUsed").textContent = humanBytes(totalBytes);
+      } catch (error) {
+        debugError("Render library failed", error);
+        $("libraryCountBadge").textContent = "Error";
+        $("storageUsed").textContent = "Unavailable";
+      }
+    }
+
+    async function playVideo(id) {
+      const video = await getVideo(id);
+      if (!video?.blob) {
+        setStatus("Saved video file could not be found.", "error");
+        return;
+      }
+      if (currentObjectURL) URL.revokeObjectURL(currentObjectURL);
+      currentObjectURL = URL.createObjectURL(video.blob);
+      currentPlayingId = video.id;
+      $("playerTitle").textContent = video.title || "Video";
+      $("player").src = currentObjectURL;
+      $("playerDialog").showModal();
+      $("player").play().catch(() => {});
+    }
+
+    function closePlayer() {
+      $("player").pause();
+      $("player").removeAttribute("src");
+      $("player").load();
+      if (currentObjectURL) URL.revokeObjectURL(currentObjectURL);
+      currentObjectURL = null;
+      currentPlayingId = null;
+      if ($("playerDialog").open) $("playerDialog").close();
+    }
+
+    $("closePlayer").addEventListener("click", closePlayer);
+    $("playerDialog").addEventListener("click", e => {
+      if (e.target === $("playerDialog")) closePlayer();
+    });
+    $("playerDialog").addEventListener("close", () => {
+      if (currentObjectURL) URL.revokeObjectURL(currentObjectURL);
+      currentObjectURL = null;
+      currentPlayingId = null;
+    });
+
+    async function exportVideo(id) {
+      const video = await getVideo(id);
+      if (!video?.blob) return;
+      const url = URL.createObjectURL(video.blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = video.filename || safeName(video.title) + ".mp4";
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    }
+
+    async function deleteAllVideos() {
+      const videos = await allVideos();
+      if (!videos.length) return;
+      if (!confirm(`Delete all ${videos.length} saved videos from this device?`)) return;
+      closePlayer();
+      await clearVideos();
+      await renderLibrary();
+    }
+
+    $("refreshBtn").addEventListener("click", renderLibrary);
+    $("goDownloadBtn").addEventListener("click", () => showPage("downloader"));
+    $("clearBtn").addEventListener("click", deleteAllVideos);
+    $("settingsClearBtn").addEventListener("click", deleteAllVideos);
+
+    // Settings & Debug Controls
+    const appContainer = document.querySelector("app-container");
+    $("blurSlider").addEventListener("input", () => {
+      const px = $("blurSlider").value + "px";
+      $("blurValue").textContent = px;
+      appContainer.style.backdropFilter = `blur(${px})`;
+      appContainer.style.webkitBackdropFilter = `blur(${px})`;
+    });
+
+    $("themeSelect").addEventListener("change", () => {
+      const val = $("themeSelect").value;
+      document.documentElement.style.colorScheme = val === "auto" ? "light dark" : val;
+    });
+
+    $("persistToggle").addEventListener("change", async () => {
+      if (!navigator.storage?.persist) return;
+      const granted = await navigator.storage.persist();
+      $("persistToggle").checked = granted;
+      debugLog("info", "Persistent storage toggled", { granted });
+    });
+
+    window.addEventListener("beforeinstallprompt", event => {
+      event.preventDefault();
+      installPrompt = event;
+    });
+
+    $("installBtn").addEventListener("click", async () => {
+      if (!installPrompt) {
+        showPage("downloader");
+        setStatus("On iPhone or iPad, tap Share in Safari and select 'Add to Home Screen'.");
+        return;
+      }
+      installPrompt.prompt();
+      await installPrompt.userChoice;
+      installPrompt = null;
+    });
+
+    $("openDebugBtn").addEventListener("click", () => {
+      renderDebugLogs();
+      $("debugDialog").showModal();
+    });
+    $("closeDebug").addEventListener("click", () => $("debugDialog").close());
+    $("debugDialog").addEventListener("click", e => {
+      if (e.target === $("debugDialog")) $("debugDialog").close();
+    });
+
+    $("copyDebugBtn").addEventListener("click", async () => {
+      const text = debugEntries.map(e =>
+        `[${e.time}] [${e.level.toUpperCase()}] ${e.message}` +
+        (e.details == null ? "" : "\n" + JSON.stringify(e.details, null, 2))
+      ).join("\n\n") || "No debug events.";
+      try {
+        await navigator.clipboard.writeText(text);
+        debugLog("info", "Debug logs copied to clipboard.");
+      } catch {
+        alert("Clipboard copy unavailable.");
+      }
+    });
+
+    $("clearDebugBtn").addEventListener("click", () => {
+      debugEntries = [];
+      try { localStorage.removeItem(DEBUG_KEY); } catch {}
+      debugLog("info", "Debug logs cleared.");
+    });
+
+    $("testWorkerBtn").addEventListener("click", async () => {
+      const sampleUrl = $("videoUrl").value.trim();
+      const testTarget = validateURL(sampleUrl) ? sampleUrl : "https://example.com";
+      try {
+        const endpoint = new URL("/api/info", API);
+        endpoint.searchParams.set("url", testTarget);
+        const res = await diagnosticFetch(endpoint.href, { headers: { Accept: "application/json" } }, "Worker test");
+        const body = await res.text();
+        debugLog(res.ok ? "info" : "error", "Worker test response", { status: res.status, body: body.slice(0, 4000) });
+        alert(`Worker responded with HTTP ${res.status}. See Debug Log for details.`);
+      } catch (error) {
+        debugError("Worker test failed", error);
+        alert("Worker test failed. See Debug Log for details.");
+      }
+    });
+
+    // Startup
+    async function init() {
+      initAccentSwatches();
+      loadDebugLogs();
+      mountDownloaderForPage("home");
+      showPage("home");
+
+      if (!("indexedDB" in window)) {
+        setStatus("This browser does not support IndexedDB.", "error");
+        return;
+      }
+
+      try {
+        db = await openDB();
+        if (navigator.storage?.persisted) {
+          $("persistToggle").checked = await navigator.storage.persisted();
+        }
+        await renderLibrary();
+        if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+          await navigator.serviceWorker.register("./sw.js").catch(err => debugError("SW register failed", err));
+        }
+      } catch (error) {
+        debugError("Init failed", error);
+        setStatus("Could not initialize local storage: " + error.message, "error");
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
