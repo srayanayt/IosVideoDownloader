@@ -1,5 +1,5 @@
 const CACHE = "video-lib-v2";
-const SHELL = ["./", "./index.html", "./manifest.json", "./icon.png"];
+const SHELL = ["./index.html", "./manifest.json", "./icon.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(
